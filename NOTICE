@@ -1,0 +1,5 @@
+claude-3d-printing
+Copyright 2026 the claude-3d-printing authors
+
+tools/printers/centauri_carbon.py: file upload and print start follow pycentauri
+(https://github.com/bjan/pycentauri), Copyright 2026 pycentauri contributors, Apache License 2.0.

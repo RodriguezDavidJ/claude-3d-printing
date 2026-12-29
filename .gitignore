@@ -1,0 +1,18 @@
+# Yours, not the project's: settings, secrets, models (other people's licences) and print history
+config.json
+my-setup.md
+.env
+models/*
+!models/local-fit-gauge/
+models/local-fit-gauge/files/checks/*.png
+models/local-fit-gauge/files/*.step
+prints/*
+inbox/*
+!models/.gitkeep
+!prints/.gitkeep
+!inbox/.gitkeep
+
+tools/.cad-env/
+tools/templates/
+__pycache__/
+.claude/settings.local.json

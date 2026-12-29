@@ -1,0 +1,4 @@
+# slicer.py compares checksums of a design and its STL, so every copy must have the same bytes
+* text=auto eol=lf
+*.stl binary
+*.png binary

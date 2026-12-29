@@ -1,0 +1,343 @@
+{
+ "title": "Fit gauge",
+ "status": "pass",
+ "counts": {
+  "ok": 32,
+  "fail": 0,
+  "warn": 2,
+  "unchecked": 2
+ },
+ "source": {
+  "file": "design.py",
+  "sha256": "499a3e2b95e786ab23df875b987792d15435249f68d7a9cc9b2252d9a5cc77fd"
+ },
+ "inputs": {},
+ "material": "",
+ "fits": [],
+ "strength": null,
+ "thin_floor": null,
+ "declared": [
+  [
+   "line",
+   "gauge"
+  ],
+  [
+   "line",
+   "gauge"
+  ],
+  [
+   "line",
+   "gauge"
+  ],
+  [
+   "size",
+   "gauge"
+  ],
+  [
+   "size",
+   "peg"
+  ],
+  [
+   "route",
+   "peg"
+  ],
+  [
+   "need",
+   "the same peg can be tried in every upright hole"
+  ],
+  [
+   "need",
+   "the peg goes right through a hole and comes out again"
+  ],
+  [
+   "need",
+   "the holes can be told apart: 1 3 5 7 are marked, gap = number x 0.05 mm"
+  ],
+  [
+   "need",
+   "the results carry over to other sizes"
+  ]
+ ],
+ "exports": {
+  "gauge.stl": "617386514aa2a77d9a132ddb7fac09bd9f210fa02d20f8b158e0d15fef716b33",
+  "peg.stl": "c81f629a68cd743a98aec39b336c9c5952d105039e83b126d36da30a0046afd3"
+ },
+ "dims": [
+  {
+   "name": "peg diameter",
+   "value": 6.0,
+   "source": "design choice: common pin size, big enough to measure well",
+   "assumed": false
+  },
+  {
+   "name": "gap per side, hole 1 to 8",
+   "value": [
+    0.05,
+    0.1,
+    0.15,
+    0.2,
+    0.25,
+    0.3,
+    0.35,
+    0.4
+   ],
+   "source": "design choice: from a press fit to a loose one",
+   "assumed": false
+  },
+  {
+   "name": "hole spacing",
+   "value": 10.0,
+   "source": "design choice",
+   "assumed": false
+  },
+  {
+   "name": "floor thickness",
+   "value": 6.0,
+   "source": "design choice: enough depth to feel a fit",
+   "assumed": false
+  },
+  {
+   "name": "upright thickness",
+   "value": 8.0,
+   "source": "design choice",
+   "assumed": false
+  },
+  {
+   "name": "upright height",
+   "value": 20.0,
+   "source": "design choice",
+   "assumed": false
+  }
+ ],
+ "skipped": {
+  "gauge": "lies on the table",
+  "peg": "meant to lift out"
+ },
+ "results": [
+  {
+   "level": "ok",
+   "check": "boolean",
+   "what": "model",
+   "text": "30 booleans agree with the second engine"
+  },
+  {
+   "level": "ok",
+   "check": "valid",
+   "what": "gauge",
+   "text": "kernel validity"
+  },
+  {
+   "level": "ok",
+   "check": "bodies",
+   "what": "gauge",
+   "text": "1 solid(s), expected 1"
+  },
+  {
+   "level": "ok",
+   "check": "export-accuracy",
+   "what": "gauge",
+   "text": "facets within 0.009 mm of the CAD surface"
+  },
+  {
+   "level": "ok",
+   "check": "closed",
+   "what": "gauge",
+   "text": "7974 facets, 0 open edges, 0 repeated edges"
+  },
+  {
+   "level": "ok",
+   "check": "void",
+   "what": "gauge",
+   "text": "0 hollow(s) sealed inside, expected 0"
+  },
+  {
+   "level": "ok",
+   "check": "export-size",
+   "what": "gauge",
+   "text": "file 84.00 x 22.00 x 20.00 mm, CAD 84.00 x 22.00 x 20.00 mm"
+  },
+  {
+   "level": "ok",
+   "check": "export-volume",
+   "what": "gauge",
+   "text": "file 17704.5 mm3, CAD 17697.8 mm3"
+  },
+  {
+   "level": "ok",
+   "check": "bed",
+   "what": "gauge",
+   "text": "as printed 84.0 x 22.0 x 20.0 mm"
+  },
+  {
+   "level": "ok",
+   "check": "slicer",
+   "what": "gauge",
+   "text": "the slicer: manifold = yes"
+  },
+  {
+   "level": "warn",
+   "check": "wall",
+   "what": "gauge",
+   "text": "thinnest wall found 0.69 mm at (5.2, 5.0, 19.8); ~0 mm2 under 0.80 mm"
+  },
+  {
+   "level": "ok",
+   "check": "gap",
+   "what": "gauge",
+   "text": "thinnest gap to itself found 0.59 mm at (-14.6, 3.9, 19.9)"
+  },
+  {
+   "level": "warn",
+   "check": "support",
+   "what": "gauge",
+   "text": "1485 mm2 on the bed, 330 mm2 of overhang, 1.8 cm3 of support if enabled; up=(0, -1, 0) would need 1.1 cm3 on 1420 mm2"
+  },
+  {
+   "level": "ok",
+   "check": "valid",
+   "what": "peg",
+   "text": "kernel validity"
+  },
+  {
+   "level": "ok",
+   "check": "bodies",
+   "what": "peg",
+   "text": "1 solid(s), expected 1"
+  },
+  {
+   "level": "ok",
+   "check": "export-accuracy",
+   "what": "peg",
+   "text": "facets within 0.004 mm of the CAD surface"
+  },
+  {
+   "level": "ok",
+   "check": "closed",
+   "what": "peg",
+   "text": "736 facets, 0 open edges, 0 repeated edges"
+  },
+  {
+   "level": "ok",
+   "check": "void",
+   "what": "peg",
+   "text": "0 hollow(s) sealed inside, expected 0"
+  },
+  {
+   "level": "ok",
+   "check": "export-size",
+   "what": "peg",
+   "text": "file 10.00 x 10.00 x 19.00 mm, CAD 10.00 x 10.00 x 19.00 mm"
+  },
+  {
+   "level": "ok",
+   "check": "export-volume",
+   "what": "peg",
+   "text": "file 785.1 mm3, CAD 786.3 mm3"
+  },
+  {
+   "level": "ok",
+   "check": "bed",
+   "what": "peg",
+   "text": "as printed 10.0 x 10.0 x 19.0 mm"
+  },
+  {
+   "level": "ok",
+   "check": "slicer",
+   "what": "peg",
+   "text": "the slicer: manifold = yes"
+  },
+  {
+   "level": "ok",
+   "check": "wall",
+   "what": "peg",
+   "text": "thinnest wall found 5.00 mm at (-2.0, -4.5, 6.0)"
+  },
+  {
+   "level": "ok",
+   "check": "gap",
+   "what": "peg",
+   "text": "none found"
+  },
+  {
+   "level": "ok",
+   "check": "support",
+   "what": "peg",
+   "text": "78 mm2 on the bed, 0 mm2 of overhang, 0.0 cm3 of support if enabled"
+  },
+  {
+   "level": "ok",
+   "check": "line",
+   "what": "gauge",
+   "text": "solid/gap/solid from (-60, -7.5, 3) along (1, 0, 0): 3.95 / 6.10 / 3.85 / 6.20 / 3.75 / 6.30 / 3.65 / 6.40 / 3.55 / 6.50 / 3.45 / 6.60 / 3.35 / 6.70 / 3.25 / 6.80 / 3.60, wanted 3.95 / 6.10 / 3.85 / 6.20 / 3.75 / 6.30 / 3.65 / 6.40 / 3.55 / 6.50 / 3.45 / 6.60 / 3.35 / 6.70 / 3.25 / 6.80 / 3.60"
+  },
+  {
+   "level": "ok",
+   "check": "line",
+   "what": "gauge",
+   "text": "solid/gap/solid from (-60, 4, 12) along (1, 0, 0): 3.95 / 6.10 / 3.85 / 6.20 / 3.75 / 6.30 / 3.65 / 6.40 / 3.55 / 6.50 / 3.45 / 6.60 / 3.35 / 6.70 / 3.25 / 6.80 / 3.60, wanted 3.95 / 6.10 / 3.85 / 6.20 / 3.75 / 6.30 / 3.65 / 6.40 / 3.55 / 6.50 / 3.45 / 6.60 / 3.35 / 6.70 / 3.25 / 6.80 / 3.60"
+  },
+  {
+   "level": "ok",
+   "check": "line",
+   "what": "gauge",
+   "text": "solid/gap/solid from (-60, 4, 2) along (1, 0, 0): 84.00, wanted 84.00"
+  },
+  {
+   "level": "ok",
+   "check": "size",
+   "what": "gauge",
+   "text": "84.00 x 22.00 x 20.00, wanted 84 x 22 x 20"
+  },
+  {
+   "level": "ok",
+   "check": "size",
+   "what": "peg",
+   "text": "10.00 x 10.00 x 19.00, wanted 10 x 10 x 19"
+  },
+  {
+   "level": "ok",
+   "check": "route",
+   "what": "peg",
+   "text": "clear all the way out (30 mm, 148 positions)"
+  },
+  {
+   "level": "ok",
+   "check": "overlap",
+   "what": "assembly",
+   "text": "1 undeclared pair(s) don't overlap"
+  },
+  {
+   "level": "ok",
+   "check": "need",
+   "what": "the same peg can be tried in every upright hole",
+   "text": "line:gauge: solid/gap/solid from (-60, -7.5, 3) along (1, 0, 0): 3.95 / 6.10 / 3.85 / 6.20 / 3.75 / 6.30 / 3.65 / 6.40 / 3.55 / 6.50 / 3.45 / 6.60 / 3.35 / 6.70 / 3.25 / 6.80 / 3.60, wanted 3.95 / 6.10 / 3.85 / 6.20 / 3.75 / 6.30 / 3.65 / 6.40 / 3.55 / 6.50 / 3.45 / 6.60 / 3.35 / 6.70 / 3.25 / 6.80 / 3.60"
+  },
+  {
+   "level": "ok",
+   "check": "need",
+   "what": "the peg goes right through a hole and comes out again",
+   "text": "route:peg: clear all the way out (30 mm, 148 positions)"
+  },
+  {
+   "level": "unchecked",
+   "check": "need",
+   "what": "the holes can be told apart: 1 3 5 7 are marked, gap = number x 0.05 mm",
+   "text": "to be settled by: test print"
+  },
+  {
+   "level": "unchecked",
+   "check": "need",
+   "what": "the results carry over to other sizes",
+   "text": "to be settled by: a later part of another size that fits"
+  }
+ ],
+ "images": [
+  "apart.png",
+  "assembly.png",
+  "cutaway.png",
+  "gauge.png",
+  "peg.png",
+  "section-y-7.5.png",
+  "section-y4.png"
+ ]
+}

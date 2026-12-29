@@ -1,0 +1,17 @@
+{
+  "printer": {
+    "adapter": "centauri_carbon",
+    "address": "192.168.1.50",
+    "bed_mm": [256, 256, 256]
+  },
+  "slicer": {
+    "app": "elegoo",
+    "printer": "Elegoo Centauri Carbon 0.4 nozzle",
+    "bed_type": "Textured PEI Plate",
+    "process": "0.20mm Standard @Elegoo CC 0.4 nozzle",
+    "filament": "Elegoo PLA @ECC",
+    "paths": {}
+  },
+  "sensors": {},
+  "power": {}
+}

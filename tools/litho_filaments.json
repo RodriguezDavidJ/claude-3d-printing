@@ -1,0 +1,7 @@
+{
+ "elegoo-pla-white": {
+  "t1": 0.4, "min": 0.8, "max": 3.0,
+  "status": "unmeasured: t1 is a mid-range published guess; measure with litho.py wedge",
+  "measured": null
+ }
+}
