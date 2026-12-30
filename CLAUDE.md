@@ -7,7 +7,7 @@ Claude finds models, decides how to print them, slices, checks the slice, runs t
 **First run:** if `config.json` or `my-setup.md` is missing, follow SETUP.md before anything else.
 
 ## Layout
-- `config.json`: printer, slicer, sensors, power switch. `my-setup.md`: the user, their room and filament. Both are private and ignored by git, like `models/` (except the fit gauge that came with the project), `prints/` and `inbox/`.
+- `config.json`: printer, slicer, sensors, power switch. `my-setup.md`: the user, their room and filament. Both are private and ignored by git, like `models/` (except the fit gauge and dust cyclone that came with the project), `prints/` and `inbox/`.
 - `models/<site>-<id>-<name>/` or `models/local-<name>/`: files/, images/, model.md (frontmatter + source snapshot + `## Notes`), source.json. **Never rename a model folder**; print records refer to it by name.
   Our own designs: `files/design.py` (every dimension with its source), which writes the STL/STEP files and `files/checks/`. Requirements and decisions go in model.md Notes, not in knowledge/.
 - `prints/YYYY-MM-DD-<name>/`: print.md, the .3mf/G-code, and `review/` (slice check images + report.json).
@@ -23,7 +23,7 @@ Each tool's `--help` or header has the details.
 - `python tools/mesh.py orient|render|info FILE` / `rotate FILE --up X,Y,Z [--scale F] OUT.stl`: before slicing. Renders the model (overhangs red) and ranks orientations by support.
 - `python tools/slicer.py slice MODEL --process NAME --filament NAME [--set key=value] --out DIR` / `list KIND --filter X` / `info FILE` / `check`. To weigh options, use `compare MODEL --process NAME --filament NAME --try "k=v k=v" --try base`: grams and time per variant.
 - `python tools/bambu3mf.py IN.3mf OUTDIR [--scale F]`: turns a MakerWorld/Bambu 3MF into `<stem>-ready.3mf`, which `slicer.py` can slice with the designer's orientation, modifiers, per-object settings and painted supports kept. Slice that, not the STLs. It prints the designer's settings: decide each one listed under "designer changed" (pass it with `--set`, or say why not).
-- `python tools/review.py FILE.gcode`: after slicing. Finds walls over air, steep overhangs, support contact, print-in-place gaps and open-ended bridges, and writes images and `report.json`.
+- `python tools/review.py FILE.gcode`: after slicing. Finds walls over air, steep overhangs, support contact, support shut in by the part, print-in-place gaps and open-ended bridges, and writes images and `report.json`. `--view` adds a 3D drawing of the print with unsupported parts in pink and shut-in support in yellow (`--turn DEG` to walk round it, `--cut 0` to cut it open): use it to show the user a problem.
 - `python tools/cad.py check|look|section|selftest`: design our own models (build123d) and check that they do their job. How to write a design: the header of `tools/cadcheck.py`. `slicer.py` refuses an STL whose design fails or has changed since its check.
 - `python tools/litho.py disc|preview|wedge`: photo → lithophane.
 - `python tools/printer.py status|files|history|info|snapshot|download|power` (read-only), `light on|off`, and `upload|start|pause|resume|stop|power on|off` (control).

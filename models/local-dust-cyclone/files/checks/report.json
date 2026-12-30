@@ -1,0 +1,252 @@
+{
+ "title": "Dust cyclone",
+ "status": "pass",
+ "counts": {
+  "ok": 18,
+  "fail": 0,
+  "warn": 1,
+  "unchecked": 2
+ },
+ "source": {
+  "file": "design.py",
+  "sha256": "f990b1bb48a7525c5610a8ed8b252cda131c9dba9b5b13befdd3218ace09dee2"
+ },
+ "inputs": {},
+ "material": "",
+ "fits": [],
+ "strength": null,
+ "thin_floor": null,
+ "declared": [
+  [
+   "line",
+   "cyclone"
+  ],
+  [
+   "line",
+   "cyclone"
+  ],
+  [
+   "line",
+   "cyclone"
+  ],
+  [
+   "line",
+   "cyclone"
+  ],
+  [
+   "need",
+   "the air can't go straight from inlet to outlet: the tube reaches below the inlet"
+  ],
+  [
+   "need",
+   "both hoses push in and wedge"
+  ],
+  [
+   "need",
+   "it prints without supports, standing on its lid"
+  ],
+  [
+   "need",
+   "it separates dust well"
+  ]
+ ],
+ "exports": {
+  "cyclone.stl": "859cc70a4ca8e9f764eeb0a851a1020696db376fa1af0671120a02c4731bcd47"
+ },
+ "dims": [
+  {
+   "name": "hose end",
+   "value": 32.0,
+   "source": "ASSUMED: a common vacuum size, measure yours",
+   "assumed": true
+  },
+  {
+   "name": "inside width",
+   "value": 100.0,
+   "source": "design choice: the inlet just fits between the wall and the tube",
+   "assumed": false
+  },
+  {
+   "name": "wall",
+   "value": 1.6,
+   "source": "design choice: four lines",
+   "assumed": false
+  },
+  {
+   "name": "lid",
+   "value": 3.0,
+   "source": "design choice",
+   "assumed": false
+  },
+  {
+   "name": "straight part",
+   "value": 60.0,
+   "source": "design choice: shorter than the textbook, to fit the printer",
+   "assumed": false
+  },
+  {
+   "name": "cone",
+   "value": 100.0,
+   "source": "design choice: 19 degrees from vertical, so dust slides down",
+   "assumed": false
+  },
+  {
+   "name": "collar and foot",
+   "value": 18.0,
+   "source": "design choice: goes through a hole in the bucket's lid",
+   "assumed": false
+  },
+  {
+   "name": "tube, below the lid",
+   "value": 48.0,
+   "source": "design choice: past the bottom of the inlet",
+   "assumed": false
+  },
+  {
+   "name": "sockets widen by, over 30 mm",
+   "value": 1.0,
+   "source": "design choice: wedges the hose",
+   "assumed": false
+  },
+  {
+   "name": "inlet, from the middle",
+   "value": 88.0,
+   "source": "design choice: clears the body by a hand's width",
+   "assumed": false
+  }
+ ],
+ "skipped": {},
+ "results": [
+  {
+   "level": "ok",
+   "check": "boolean",
+   "what": "model",
+   "text": "9 booleans agree with the second engine"
+  },
+  {
+   "level": "ok",
+   "check": "valid",
+   "what": "cyclone",
+   "text": "kernel validity"
+  },
+  {
+   "level": "ok",
+   "check": "bodies",
+   "what": "cyclone",
+   "text": "1 solid(s), expected 1"
+  },
+  {
+   "level": "ok",
+   "check": "export-accuracy",
+   "what": "cyclone",
+   "text": "facets within 0.014 mm of the CAD surface"
+  },
+  {
+   "level": "ok",
+   "check": "closed",
+   "what": "cyclone",
+   "text": "10692 facets, 0 open edges, 0 repeated edges"
+  },
+  {
+   "level": "ok",
+   "check": "void",
+   "what": "cyclone",
+   "text": "0 hollow(s) sealed inside, expected 0"
+  },
+  {
+   "level": "ok",
+   "check": "export-size",
+   "what": "cyclone",
+   "text": "file 139.60 x 103.70 x 181.00 mm, CAD 139.60 x 103.70 x 181.00 mm"
+  },
+  {
+   "level": "ok",
+   "check": "export-volume",
+   "what": "cyclone",
+   "text": "file 125089.5 mm3, CAD 125092.2 mm3"
+  },
+  {
+   "level": "ok",
+   "check": "bed",
+   "what": "cyclone",
+   "text": "as printed 139.6 x 103.7 x 181.0 mm"
+  },
+  {
+   "level": "ok",
+   "check": "slicer",
+   "what": "cyclone",
+   "text": "the slicer: manifold = yes"
+  },
+  {
+   "level": "ok",
+   "check": "wall",
+   "what": "cyclone",
+   "text": "thinnest wall found 1.50 mm at (-38.6, 27.4, 105.6)"
+  },
+  {
+   "level": "ok",
+   "check": "gap",
+   "what": "cyclone",
+   "text": "thinnest gap to itself found 28.06 mm at (58.0, 39.0, 145.1)"
+  },
+  {
+   "level": "warn",
+   "check": "support",
+   "what": "cyclone",
+   "text": "9422 mm2 on the bed, 169 mm2 of overhang, 5.4 cm3 of support if enabled"
+  },
+  {
+   "level": "ok",
+   "check": "line",
+   "what": "cyclone",
+   "text": "solid/gap/solid from (-17, 0, 300) along (0, 0, -1): 51.00 / 109.04 / 20.96, wanted 51.00 / 109.06 / 20.94"
+  },
+  {
+   "level": "ok",
+   "check": "line",
+   "what": "cyclone",
+   "text": "solid/gap/solid from (87.9, 34.5, 300) along (0, 0, -1): 2.51 / 38.61 / 2.27, wanted 2.50 / 38.63 / 2.26"
+  },
+  {
+   "level": "ok",
+   "check": "line",
+   "what": "cyclone",
+   "text": "solid/gap/solid from (0, 0, 300) along (0, 0, -1): nothing, wanted nothing"
+  },
+  {
+   "level": "ok",
+   "check": "line",
+   "what": "cyclone",
+   "text": "solid/gap/solid from (-60, 0, 40) along (1, 0, 0): 1.59 / 46.96 / 1.60, wanted 1.60 / 46.96 / 1.60"
+  },
+  {
+   "level": "ok",
+   "check": "need",
+   "what": "the air can't go straight from inlet to outlet: the tube reaches below the inlet",
+   "text": "line:cyclone: solid/gap/solid from (-17, 0, 300) along (0, 0, -1): 51.00 / 109.04 / 20.96, wanted 51.00 / 109.06 / 20.94"
+  },
+  {
+   "level": "ok",
+   "check": "need",
+   "what": "both hoses push in and wedge",
+   "text": "line:cyclone: solid/gap/solid from (-17, 0, 300) along (0, 0, -1): 51.00 / 109.04 / 20.96, wanted 51.00 / 109.06 / 20.94"
+  },
+  {
+   "level": "unchecked",
+   "check": "need",
+   "what": "it prints without supports, standing on its lid",
+   "text": "to be settled by: slice check: nothing in mid-air"
+  },
+  {
+   "level": "unchecked",
+   "check": "need",
+   "what": "it separates dust well",
+   "text": "to be settled by: test with a vacuum"
+  }
+ ],
+ "images": [
+  "cutaway.png",
+  "cyclone.png",
+  "section-y0.png"
+ ]
+}

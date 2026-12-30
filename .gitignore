@@ -4,8 +4,11 @@ my-setup.md
 .env
 models/*
 !models/local-fit-gauge/
+!models/local-dust-cyclone/
 models/local-fit-gauge/files/checks/*.png
+models/local-dust-cyclone/files/checks/*.png
 models/local-fit-gauge/files/*.step
+models/local-dust-cyclone/files/*.step
 prints/*
 inbox/*
 !models/.gitkeep

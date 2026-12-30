@@ -11,7 +11,7 @@ files: ["design.py", "gauge.stl", "peg.stl"]
 
 Shows which gap gives which fit with your printer and filament: a 6.0 mm peg and eight holes with 0.05 to 0.40 mm of gap per side, once upright and once sideways. The gap is the hole number × 0.05 mm; 1, 3, 5 and 7 are marked. Print one per filament.
 
-It also shows how our own designs are written: every size has a source, and the checks at the end prove what the part must do. It comes with this project, so it's the one model that git doesn't ignore.
+It also shows how our own designs are written: every size has a source, and the checks at the end prove what the part must do. It comes with this project, so git doesn't ignore it.
 
 ## Notes
 - Print both parts as exported, with 3 walls and no supports. The sideways holes are meant to sag, since that is part of what they measure, so the support warning is expected.

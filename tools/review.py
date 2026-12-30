@@ -1,7 +1,7 @@
 """Check a sliced G-code (or a .3mf with G-code inside) and render preview images.
 
 Usage:
-  python review.py FILE.gcode|FILE.3mf [--out DIR] [--layers 10,52]
+  python review.py FILE.gcode|FILE.3mf [--out DIR] [--layers 10,52] [--view [--turn DEG] [--cut MM]]
 
 Writes PNGs and report.json to DIR (default: <file folder>/review/) and prints the report.
 Images (0.5 mm per pixel, bed coordinates, Z up on the side views):
@@ -9,6 +9,10 @@ Images (0.5 mm per pixel, bed coordinates, Z up on the side views):
   layer_001.png               first layer
   layer_NNN.png               flagged layers (and --layers); the layer below shows dark
   issues.png                  top view: footprint in grey, problems in colour
+  view.png                    only with --view: the print in 3D, line by line. PINK = nothing joins it to the bed yet when
+                              it's printed. Support is blue, or YELLOW where the part shuts it in. --turn DEG walks round it.
+                              --cut 0 cuts it open through the middle (5 = 5 mm nearer you) and shows the infill in
+                              orange. Takes 10 s to 2 min; needs numpy
 Colours: grey walls, light grey infill, white top/bottom skin, blue bridges,
 orange overhang walls, red support, pink support interface, green brim,
 MAGENTA = printed over air (nothing under it), YELLOW = support standing on the part.
@@ -17,6 +21,7 @@ Checks (judgement guidance lives in knowledge/slicing-review.md):
   floating      walls / bottom skin with nothing within 1 mm below (no part, no support)
   air_skin      'Bottom surface' above layer 1 with nothing below: underside printed over air
   support_on_part  support resting on the model (scars, hard removal, fuses print-in-place gaps)
+  support.shut_in_pct  how much of the support has the part all round it: it can only come out through the ends
   steep_overhang  walls shifted >~0.5 mm past the layer below (steeper than ~70 deg), unsupported
   bridges       longest stretch of bridge line over air, and open_ended: bridge lines whose end
                 lands on nothing (a cantilever, not a bridge; it will droop)
@@ -203,6 +208,166 @@ def thumbnail(text: str, size=144) -> bytes | None:
     return png_bytes([r.tobytes() for r in rgba], size, alpha=True)
 
 
+def open_air(part: set, near: list) -> set:
+    """The cells round the part on one layer that aren't shut in by it. `near`: cells to stay around."""
+    x0, x1 = min(c[0] for c in near) - 1, max(c[0] for c in near) + 1
+    y0, y1 = min(c[1] for c in near) - 1, max(c[1] for c in near) + 1
+    seen, todo = {(x0, y0)}, [(x0, y0)]
+    while todo:
+        x, y = todo.pop()
+        for c in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)):
+            if c not in seen and c not in part and x0 <= c[0] <= x1 and y0 <= c[1] <= y1:
+                seen.add(c)
+                todo.append(c)
+    return seen
+
+
+def mid_air(stack) -> tuple:
+    """For each layer, a grid of the 1 mm cells that nothing joins to the bed yet: a part that starts in mid-air stays an
+    island until it meets the rest. Support counts as ground. Then the same for support cells shut in by the part.
+    Returns both lots of grids and the bed position of cell 0,0."""
+    import numpy as np
+    ends = np.array([s[1:] for _, _, segs in stack for s in segs]).reshape(-1, 2)
+    lo = np.floor(ends.min(0)).astype(int) - 2
+    shape = tuple(np.ceil(ends.max(0)).astype(int) + 3 - lo)
+
+    def grow(m):
+        """One cell bigger all round, corners included. The margin is empty, so rolling over the edge is harmless."""
+        m = m | np.roll(m, 1, 0) | np.roll(m, -1, 0)
+        return m | np.roll(m, 1, 1) | np.roll(m, -1, 1)
+    below, out, shut = [], [], []
+    air, outline = np.ones(shape, bool), np.zeros(shape, bool)
+    for i, (_, _, segs) in enumerate(stack):
+        part, support = np.zeros(shape, bool), np.zeros(shape, bool)
+        for cats, grid in ((PART, part), ((6, 7), support)):
+            at = [q for s in segs if s[0] in cats for q in points(s)]
+            if at:
+                cells = np.array(at).astype(int) - lo
+                grid[cells[:, 0], cells[:, 1]] = True
+        held = part & grow(np.any(below, 0)) if below else part
+        while (more := part & grow(held)).sum() > held.sum():
+            held = more
+        if part.any() or support.any():
+            below = (below + [held | support])[-4:]                  # support stops a few layers short of the part
+        outline = part if part.any() else outline                    # support can have layers of its own in between
+        if i % 5 == 0:                                               # and an outline changes slowly
+            air = np.zeros(shape, bool)
+            air[tuple(np.array(list(open_air(set(map(tuple, np.argwhere(outline).tolist())), [(1, 1), (shape[0] - 2, shape[1] - 2)]))).T)] = True
+        out.append(grow(part & ~held) & ~held)
+        shut.append(~air)
+    return np.array(out), np.array(shut), lo
+
+
+def view(text: str, dest: Path, turn=-50.0, cut: float | None = None, tilt=9.0, size=1200):
+    """Draw every line of the print as a round bead, seen from `turn` degrees round and `tilt` up. `cut` takes away
+    everything more than that many mm in front of the part's middle; the cut is seen 25 degrees from the side."""
+    import numpy as np
+    stack = list(layers(text))
+    loose, shut_in, lo = mid_air(stack)
+    rows = [(c, z, h, x0, y0, x1, y1, i) for i, (z, h, segs) in enumerate(stack) for c, x0, y0, x1, y1 in segs if c in PART or c in (6, 7)]
+    if not rows:
+        raise SystemExit("nothing to draw")
+    cat, z, h, x0, y0, x1, y1, layer = np.array(rows, dtype=float).T
+    a, e = math.radians(turn), math.radians(tilt)
+    right = np.array([-math.sin(a), math.cos(a), 0])
+    away = -np.array([math.cos(a) * math.cos(e), math.sin(a) * math.cos(e), math.sin(e)])
+    up = np.cross(right, away)
+    is_part = np.isin(cat, list(PART))
+    centre = [np.r_[p[is_part], q[is_part]] for p, q in ((x0, x1), (y0, y1))]
+    front = np.array([math.cos(a - math.radians(25)), math.sin(a - math.radians(25))])          # which way the cut faces
+    face_at = front @ [(c.max() + c.min()) / 2 for c in centre] + (cut or 0)
+
+    corners = np.concatenate([np.c_[x, y, zz] for x, y in ((x0, y0), (x1, y1)) for zz in (z, z - h)])
+    u, v = corners @ right, corners @ up
+    W = 2 * size                                                      # drawn double, then averaged down
+    mm = np.ptp(u) / (W * 0.92)                                       # mm per pixel
+    H = 2 * int(np.ptp(v) / mm / 2 + W * 0.04)
+    mid = (u.max() + u.min()) / 2, (v.max() + v.min()) / 2
+    ln = np.hypot(x1 - x0, y1 - y0)
+    n = np.maximum(1, ln / mm / 0.9).astype(int) + 1                  # points along each line
+    dx, dy = (x1 - x0) / np.maximum(ln, 1e-9), (y1 - y0) / np.maximum(ln, 1e-9)
+    side = np.c_[-dy, dx, np.zeros(len(dx))]                          # across each line
+    HALF, ROUND = 0.225, 24 if mm < 0.06 else 16                      # half a line's width in mm; steps round a bead
+    empty = np.iinfo(np.int64).max
+    near = np.full(W * H, empty)                                      # per pixel: depth, then line, marked, step round the bead
+
+    def normal(step, line):
+        t = 2 * np.pi * np.asarray(step) / ROUND
+        m = side[line] * (np.cos(t) / HALF)[..., None] + np.array([0, 0, 1]) * (np.sin(t) / 0.1)[..., None]
+        return m / np.linalg.norm(m, axis=-1, keepdims=True)
+    facing_us = [normal(np.full(len(side), step), np.arange(len(side))) @ away < 0.05 for step in range(ROUND)]
+
+    def draw(lines):
+        of = np.repeat(lines, n[lines])
+        k = (np.arange(len(of)) - np.repeat(np.cumsum(n[lines]) - n[lines], n[lines])) / np.maximum(n[of] - 1, 1)
+        at = np.c_[x0[of] + (x1 - x0)[of] * k, y0[of] + (y1 - y0)[of] * k, (z - h / 2)[of]]
+        cells = at[:, :2].astype(int) - lo
+        where = layer[of].astype(int), cells[:, 0], cells[:, 1]
+        marked = np.where(cat[of] < 6, loose[where], shut_in[where]).astype(np.int64) << 5
+
+        def put(which, p, step):
+            px = ((p @ right - mid[0]) / mm + W / 2).astype(int)
+            py = (H / 2 - (p @ up - mid[1]) / mm).astype(int)
+            depth = ((p @ away + 1000) * 2000).astype(np.int64)
+            np.minimum.at(near, py * W + px, depth << 34 | of[which] << 6 | marked[which] | step)
+        for step in range(ROUND):
+            t = 2 * math.pi * step / ROUND
+            i = np.flatnonzero(facing_us[step][of])
+            p = at[i] + side[of[i]] * (math.cos(t) * HALF)
+            p[:, 2] += math.sin(t) * h[of[i]] / 2
+            if cut is not None:
+                shown = p[:, :2] @ front < face_at
+                i, p = i[shown], p[shown]
+            put(i, p, step)
+        if cut is not None:                                           # close the ends of the lines that were cut
+            close = np.flatnonzero(np.abs(at[:, :2] @ front - face_at) < HALF + 2 * mm)
+            for off in np.arange(-HALF, HALF, mm * 0.8):
+                p = at[close] + side[of[close]] * off
+                on = np.abs(p[:, :2] @ front - face_at) < mm
+                i, p = close[on], p[on]
+                tall = h[of[i]] / 2 * math.sqrt(1 - (off / HALF) ** 2)
+                for w in np.linspace(-1, 1, 9):
+                    put(i, p + np.c_[np.zeros((len(i), 2)), tall * w], ROUND)
+    lines = np.arange(len(n))
+    if cut is not None:                                               # lines that were cut away
+        lines = lines[np.minimum(np.c_[x0, y0] @ front, np.c_[x1, y1] @ front) < face_at + 1]
+    for some in np.split(lines, np.unique(np.searchsorted(np.cumsum(n[lines]), np.arange(2e6, n[lines].sum(), 2e6)))):
+        draw(some)                                                    # a few million points at a time, to spare the memory
+
+    seen = near != empty
+    code = np.where(seen, near & ((1 << 34) - 1), 0)
+    step, line = code & 31, code >> 6
+    facing = normal(step, line)
+    facing[step == ROUND] = [*front, 0]
+    depth = np.where(seen, (near >> 34) / 2000, np.nan).reshape(H, W)
+    depth = np.where(np.isnan(depth), np.nanmax(depth) + 3, depth)
+
+    def blur(m, r):
+        for ax in (0, 1):
+            m = np.pad(m, [(r + 1, r) if i == ax else (0, 0) for i in (0, 1)], mode="edge").cumsum(ax)
+            m = (np.take(m, range(2 * r + 1, m.shape[ax]), ax) - np.take(m, range(m.shape[ax] - 2 * r - 1), ax)) / (2 * r + 1)
+        return m
+    down, across = np.gradient(blur(blur(depth, max(2, int(0.5 / mm))), max(2, int(0.5 / mm))), mm)
+    shape = np.dstack([across, -down, np.ones_like(down)])            # the broad shape, without the lines
+    shape /= np.linalg.norm(shape, axis=2, keepdims=True)
+    bead = np.c_[facing @ right, facing @ up, -(facing @ away)].reshape(H, W, 3)
+    light = np.array([-0.45, 0.65, 0.62]) / np.linalg.norm([-0.45, 0.65, 0.62])       # from the upper left, behind the camera
+    shut = np.zeros((H, W))                                           # how much stands close in front: corners get darker
+    for mm_away in (0.6, 1.6, 4):
+        for b in range(8):
+            shift = [int(mm_away / mm * f(b * math.pi / 4)) for f in (math.sin, math.cos)]
+            diff = depth - np.roll(depth, shift, (0, 1))
+            shut += np.clip(diff / mm_away, 0, 1) * (diff < mm_away * 4)
+    bright = (0.32 + 0.45 * np.clip(shape @ light, 0, 1) + 0.4 * np.clip(bead @ light, 0, 1)) * (1 - shut / 32)
+    shine = 28 * np.clip(bead @ np.array([-0.24, 0.35, 0.9]), 0, 1) ** 30
+    colour = np.where((cat == 2) & (cut is not None), 1, np.where(cat >= 6, 2, 0)).astype(int)[line]      # uncut, infill only shows as specks
+    colour[(code >> 5) & 1 == 1] += 3
+    rgb = np.array([(238, 226, 205), (240, 150, 50), (95, 150, 190), (255, 60, 165), (255, 60, 165), (250, 205, 40)], float)[colour].reshape(H, W, 3)
+    rgb = np.where(seen.reshape(H, W, 1), rgb * bright[..., None] + shine[..., None], np.array(COLOR[0], float))
+    rgb = np.clip(rgb, 0, 255).reshape(H // 2, 2, W // 2, 2, 3).mean((1, 3)).astype(np.uint8)
+    png(dest, [r.tobytes() for r in rgb], W // 2)
+
+
 def render(path: Path, grid: dict, x0: int, x1: int, y0: int, y1: int, flip=True, scale=1):
     """grid: {(col,row): cat}. Rows go up when flip (image y grows downward)."""
     w = (x1 - x0 + 1) * scale
@@ -242,6 +407,7 @@ def _scan(job):
     worst_span = (0.0, 0.0)   # longest stretch of bridge line with nothing under it (mm, z)
     bridge_lens: list = []
     support_mm = part_mm = 0.0
+    support_cells = [0, 0]    # all, and those shut in by the part
     bounds = [1e9, -1e9, 1e9, -1e9]
     zs: list = []
     layer_px: dict = {}
@@ -374,6 +540,11 @@ def _scan(job):
         if part05:
             prev_part05 = part05
         if rec:
+            if sup and li % 5 == 0:
+                outline = set(cells or prev_cells)                    # support can have layers of its own in between
+                own = sup - outline
+                support_cells[0] += len(own)
+                support_cells[1] += len(own - open_air(outline, [*outline, *sup]))
             if li == 1:
                 first = dict(img)
                 brim = any(v == 8 for v in img.values())
@@ -395,7 +566,7 @@ def _scan(job):
     return {"side_xz": side_xz, "side_yz": side_yz, "footprint": footprint, "issue_px": issue_px,
             "keep_layers": keep_layers, "first": first, "first_part": first_part, "brim": brim,
             "report": report, "worst_span": worst_span, "bridge_lens": bridge_lens,
-            "support_mm": support_mm, "part_mm": part_mm, "bounds": bounds, "zs": zs}
+            "support_mm": support_mm, "part_mm": part_mm, "support_cells": support_cells, "bounds": bounds, "zs": zs}
 
 
 def _chunks(text: str, n: int):
@@ -431,6 +602,7 @@ def _merge(parts: list) -> dict:
             m["worst_span"] = p["worst_span"]
         m["bridge_lens"] += p["bridge_lens"]
         m["support_mm"] += p["support_mm"]
+        m["support_cells"] = [a + b for a, b in zip(m["support_cells"], p["support_cells"])]
         m["part_mm"] += p["part_mm"]
         b, q = m["bounds"], p["bounds"]
         m["bounds"] = [min(b[0], q[0]), max(b[1], q[1]), min(b[2], q[2]), max(b[3], q[3])]
@@ -505,7 +677,8 @@ def review(path: Path, out: Path | None = None, extra_layers=()):
                     "threshold_deg": cfg.get("support_threshold_angle"),
                     "top_z_mm": cfg.get("support_top_z_distance"),
                     "interface_top_layers": cfg.get("support_interface_top_layers"),
-                    "share_of_path_pct": round(100 * support_mm / max(support_mm + part_mm, 1), 1)},
+                    "share_of_path_pct": round(100 * support_mm / max(support_mm + part_mm, 1), 1),
+                    "shut_in_pct": round(100 * r["support_cells"][1] / max(r["support_cells"][0], 1))},
         "first_layer": {"part_starts_z": first_part and first_part[0], "contact_mm2": round(area),
                         "height_mm": round(height, 1),
                         "height_per_sqrt_area": round(height / math.sqrt(max(area, 1)), 2),
@@ -534,9 +707,15 @@ def main(argv=None):
     ap.add_argument("file")
     ap.add_argument("--out")
     ap.add_argument("--layers", default="", help="extra layer numbers to render, e.g. 10,52")
+    ap.add_argument("--view", action="store_true", help="also draw the print in 3D (view.png)")
+    ap.add_argument("--turn", type=float, default=-50, metavar="DEG", help="where --view looks from: -90 = front, 0 = right, 90 = back")
+    ap.add_argument("--cut", type=float, metavar="MM", help="cut the view open this far in front of the middle (0 = through it)")
     a = ap.parse_args(argv)
     extra = {int(x) for x in a.layers.split(",") if x.strip()}
     res = review(Path(a.file), Path(a.out) if a.out else None, extra)
+    if a.view or a.cut is not None:
+        view(read_gcode(Path(a.file)), Path(res["out"], "view.png"), a.turn, a.cut)
+        res["images"].append("view.png")
     Path(res["out"], "report.json").write_text(json.dumps(res, indent=1), encoding="utf-8")
     print(json.dumps(res, indent=1))
 

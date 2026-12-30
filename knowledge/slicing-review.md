@@ -1,6 +1,6 @@
 # Slice review
 
-How to judge `tools/review.py` output. Run it on every slice, then look at `side_xz.png`, `side_yz.png`, `issues.png` and the flagged `layer_NNN.png` images yourself before showing the user the slice.
+How to judge `tools/review.py` output. Run it on every slice, then look at `side_xz.png`, `side_yz.png`, `issues.png` and the flagged `layer_NNN.png` images yourself before showing the user the slice. `--view` and `--cut 0` show what a number means: pink hangs in mid-air, yellow is support shut in by the part.
 
 The thresholds are starting points, not measurements. Tune them with your own outcomes.
 
@@ -10,6 +10,7 @@ The thresholds are starting points, not measurements. Tune them with your own ou
 - [unverified] **thin_gap** is a 1–4 layer air gap above a solid surface: a print-in-place clearance (handle, hinge). Expected in print-in-place designs. Check the layer image to confirm no support sits in it, because support there fuses the part.
 - [unverified] **on_support** is part surface resting on support: it will be scarred and need removal. See supports.md.
 - [unverified] Support above ~20 % of the extrusion path: try reorienting first.
+- [unverified] **support.shut_in_pct** (support with the part all round it) above ~10 %: it can only come out through the ends, so look at it with `--cut 0` and try another orientation. `models/local-dust-cyclone` shows a bad case (54 %).
 - [unverified] **air_skin**: a bottom surface printed over air above layer 1. Expect sag. Support it unless it's tiny.
 - [unverified] **support_on_part**: support standing on the model instead of the bed. Expect scars and hard removal, and it's never OK inside a print-in-place gap.
 - [unverified] **steep_overhang**: walls that step more than ~0.5 mm past the layer below (steeper than ~70°) with no support. They droop and look rough underneath. A few mm² at a chamfer near the bed is normal. Tens of mm² per layer needs support, even right at the bed edge.
