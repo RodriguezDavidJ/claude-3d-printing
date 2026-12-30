@@ -1,8 +1,8 @@
 # 3D printing with Claude
 
-A project folder that turns [Claude Code](https://claude.com/claude-code) into a 3D printing assistant. It finds or designs a model, decides how to print it, checks the slice, runs the printer, and learns from the result.
+A project folder that turns [Claude Code](https://claude.com/claude-code) into a 3D printing assistant. It finds or designs a model, decides how to print it, checks the slice, runs the printer, and learns from the result. This prompt-to-print pipeline makes 3D printing easy and fun! It's been very useful for me and I hope it will be for you too.
 
-**I built this for my own Elegoo Centauri Carbon, and I'm sharing it in case it's useful to you.** Use all of it or just the parts you like. It comes as is, and [what you do with your printer is your responsibility](#safety-and-responsibility).
+Use all of it or just the parts you like. It can send prints to the Elegoo Centauri Carbon, but can be extended to others.
 
 ![Three cutaways of a sliced dust cyclone. Upright: the tube inside starts in mid-air. With supports: the inside is packed with them, 267 g. Upside down: nothing to support, 126 g.](docs/dust-cyclone.jpg)
 
@@ -10,7 +10,7 @@ A project folder that turns [Claude Code](https://claude.com/claude-code) into a
 
 ## Things to ask it
 - "Find a marble run that doesn't jam, and print it."
-- "Design a bracket that holds this charger under my desk."
+- "Design a bracket that holds this charger under my desk. Tell me what measurements you need."
 - "If I print this with supports, will I be able to get them out?"
 - "Turn this photo into a lithophane for a night light."
 - "The corners lifted on that last one. What do we change?"
@@ -23,7 +23,9 @@ A project folder that turns [Claude Code](https://claude.com/claude-code) into a
 - **Keeps score.** Every printing rule is tagged as proven, published or a guess, and your prints update the tags.
 - **Makes lithophanes** from photos, and shows how they'll look lit before you print:
 
-![Left: a sliced round lithophane of mountains and fir trees. Right: the same disc simulated with a light behind it.](docs/lithophane.jpg)
+![Left: a sliced round lithophane, a pale relief of a man in a big hat. Right: the same disc simulated with a light behind it, and he's smirking and pointing at you.](docs/lithophane.jpg)
+
+*Left: the slice. Right: a simulation of it lit from behind. The painting is [Joseph Ducreux's self-portrait](https://commons.wikimedia.org/wiki/File:Joseph_Ducreux_-_Self-portrait,_called_the_Mocker.jpg), public domain.*
 
 ## Start
 You need Claude Code, Python 3.12 or newer, and OrcaSlicer or ElegooSlicer.
@@ -38,7 +40,7 @@ Before designing parts that fit together, print the [fit gauge](models/local-fit
 | | |
 |---|---|
 | Printer control | Elegoo Centauri Carbon, firmware V1.1.29 only. Upload, start, pause and stop were reorganised for this release and haven't been run since, so stay next to it the first time |
-| Other printers | Everything but remote control should work if OrcaSlicer has a preset. Test cubes sliced for 20 printers from 10 brands; none were printed |
+| Other printers | Everything but remote control should work if OrcaSlicer has a preset. Test cubes sliced for 20 printers from 10 brands |
 | Slicer | ElegooSlicer 1.5.3.5 and OrcaSlicer 2.5.5 |
 | Computer | Windows 11, Python 3.13. macOS and Linux are untested |
 | Model sites | Thingiverse. For others, download by hand into `inbox/` |
@@ -48,14 +50,10 @@ Before designing parts that fit together, print the [fit gauge](models/local-fit
 ## Safety and responsibility
 You're responsible for your printer, for what you print, and for printing it safely. Claude and these tools can be wrong, and I'm not liable for damage, injury or failed prints.
 
-- Keep Claude Code's permission prompts on for `tools/printer.py`. Claude is told to ask before every print and check the bed, but that's an instruction, not a lock.
-- Watch the first layers.
-- Don't leave a print running where a fire would go unnoticed.
-
 ## Make it yours
 [docs/extending.md](docs/extending.md) covers other printers, sensors, power switches and model sites. Printer adapters are welcome: say which printer and firmware you tested.
 
 ## Licence and credits
-[Apache 2.0](LICENSE). Upload and start on the Centauri Carbon follow [pycentauri](https://github.com/bjan/pycentauri). The thumbnail idea comes from [text-to-cad](https://github.com/earthtojake/text-to-cad). Printing rules link their sources.
+[Apache 2.0](LICENSE). Upload and start on the Centauri Carbon follow [pycentauri](https://github.com/bjan/pycentauri).
 
 Not affiliated with Elegoo, Anthropic, OrcaSlicer or Thingiverse.
